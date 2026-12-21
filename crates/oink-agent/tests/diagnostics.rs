@@ -193,6 +193,21 @@ fn each_member_exports_its_current_runtime_environment_without_a_local_save() {
                     })
                     .await;
                 }
+                wait("all members recorded and linked for diagnostic export", || {
+                    [&a, &b, &c].iter().all(|node| {
+                        let status = node.diagnostics_status().unwrap();
+                        let links = node.links().unwrap();
+                        status.segments > 0
+                            && [&a, &b, &c].iter().all(|peer| {
+                                peer.id() == node.id()
+                                    || links
+                                        .links()
+                                        .by_peer(peer.id())
+                                        .is_some_and(|link| link.state == oink_network::link::LinkState::Ready)
+                            })
+                    })
+                })
+                .await;
                 let bundle = call(&a, |n| n.export_diagnostics()).await.unwrap();
                 assert_eq!(bundle.included_device_count, Some(3));
                 assert_eq!(bundle.missing_device_count, Some(0));
