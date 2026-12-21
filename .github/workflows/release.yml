@@ -139,6 +139,7 @@ jobs:
         shell: bash
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           OINK_REPORT_DSN: ${{ secrets.OINK_REPORT_DSN }}
         run: python build-support/upload_symbols.py --packages "$RUNNER_TEMP/packages" --tool-cache "$RUNNER_TEMP/package-tools"
       - name: Remove ephemeral signing material
