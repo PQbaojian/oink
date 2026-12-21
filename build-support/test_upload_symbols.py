@@ -38,7 +38,7 @@ class UploadTests(unittest.TestCase):
             self.assertIn('https://de.sentry.io/', command)
             self.assertEqual(command[command.index('--project')+1], '42')
             self.assertNotIn('fixture-token', ' '.join(command))
-            self.assertEqual(kwargs['env']['SENTRY_ORG'], 'hachiwii')
+            self.assertEqual(kwargs['env']['SENTRY_ORG'], 'jianfeng-zhou')
             pdb.write_bytes(b'wrong binary symbols')
             with self.assertRaises(ValueError):
                 upload_symbols.symbol_files(symbols)

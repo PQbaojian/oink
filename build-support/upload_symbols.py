@@ -67,11 +67,12 @@ def upload(root, cache, environment=None):
         raise ValueError('Cached sentry-cli checksum mismatch')
     # Disable ambient CLI configuration; credentials stay in the environment,
     # never command arguments, generated records or the shipped product.
-    environment.update(SENTRY_URL='https://de.sentry.io/', SENTRY_ORG='hachiwii',
+    org = environment.get('SENTRY_ORG') or 'jianfeng-zhou'
+    environment.update(SENTRY_URL='https://de.sentry.io/', SENTRY_ORG=org,
                        SENTRY_PROJECT=match[1], SENTRY_DISABLE_UPDATE_CHECK='1',
                        SENTRY_LOAD_DOTENV='0', SENTRY_LOG_LEVEL='warn')
     command = [str(tool), '--url', 'https://de.sentry.io/', 'debug-files', 'upload',
-               '--org', 'hachiwii', '--project', match[1], '--no-sources']
+               '--org', org, '--project', match[1], '--no-sources']
     # Explicit manifest-listed PDB/DWARF files only: never recurse a package or
     # symbols tree (which also carries JS maps). No --include-sources.
     subprocess.run([*command, *map(str, files)], check=True, env=environment)
