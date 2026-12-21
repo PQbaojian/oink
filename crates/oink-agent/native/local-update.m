@@ -2,7 +2,7 @@
 // meet Apple's Developer ID requirement; notarization is a separate requirement.
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
-#define DEVELOPER_ID @"anchor apple generic and certificate leaf[subject.OU] = \"KD5V53QXAV\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
+#define DEVELOPER_ID @"anchor apple generic and certificate leaf[subject.OU] = \"6JSC5TU2V9\" and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
 static NSString *const identityRequirement=DEVELOPER_ID @" and identifier \"com.hachiwii.oink\"";
 // A signed disk image's identifier is its file name, so only the team is required.
 static NSString *const imageRequirement=DEVELOPER_ID;

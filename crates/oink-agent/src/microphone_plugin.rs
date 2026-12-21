@@ -202,10 +202,10 @@ mod macos {
     const DESTINATION: &str = "/Library/Audio/Plug-Ins/HAL/OinkMicrophone.driver";
     // Only installation migration recognizes this old identity; audio routing uses Oink UIDs only.
     const LEGACY_DESTINATION: &str = "/Library/Audio/Plug-Ins/HAL/AcrossMicrophone.driver";
-    const LEGACY_PLUGIN_REQUIREMENT: &str = "=identifier \"com.across.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"KD5V53QXAV\"";
+    const LEGACY_PLUGIN_REQUIREMENT: &str = "=identifier \"com.across.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"6JSC5TU2V9\"";
     const REQUIREMENT: &str =
-        "=identifier \"com.hachiwii.oink\" and anchor apple generic and certificate leaf[subject.OU] = \"KD5V53QXAV\"";
-    const PLUGIN_REQUIREMENT: &str = "=identifier \"com.hachiwii.oink.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"KD5V53QXAV\"";
+        "=identifier \"com.hachiwii.oink\" and anchor apple generic and certificate leaf[subject.OU] = \"6JSC5TU2V9\"";
+    const PLUGIN_REQUIREMENT: &str = "=identifier \"com.hachiwii.oink.microphone.driver\" and anchor apple generic and certificate leaf[subject.OU] = \"6JSC5TU2V9\"";
     const BOOTSTRAP: &str = include_str!("../../../apps/audio-plugin/privileged-bootstrap.sh");
     const AUTHORIZATION_SCRIPT: &str = "on run argv\n do shell script (item 1 of argv) with administrator privileges with prompt \"Oink needs administrator authorization to install or remove its virtual microphone. System audio and calls will briefly stop.\"\nend run";
     static OPERATION: AtomicU8 = AtomicU8::new(0);
