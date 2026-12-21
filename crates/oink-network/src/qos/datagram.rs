@@ -2,9 +2,9 @@
 use quinn::udp::Transmit;
 use std::io;
 
-pub(super) fn send_result(result: io::Result<()>, transmit: &Transmit<'_>) -> io::Result<()> {
+pub(super) fn send_result(result: io::Result<()>, transmit: &Transmit<'_>, fail_fast: bool) -> io::Result<()> {
     match result {
-        Err(error) if error.kind() == io::ErrorKind::HostUnreachable => {
+        Err(error) if !fail_fast && error.kind() == io::ErrorKind::HostUnreachable => {
             // On macOS 26.6.2, two captured starts after app replacement rejected
             // local-subnet sends while nehelper refreshed the already-allowed
             // app's network-privacy UUID cache.
@@ -25,7 +25,9 @@ pub(super) fn send_result(result: io::Result<()>, transmit: &Transmit<'_>) -> io
         // Quinn's path-MTU discovery probes beyond the interface MTU (1280 on a
         // Tailscale utun), and Darwin rejects those sends with EMSGSIZE. Quinn's
         // default socket treats that as a lost probe; returning it here would
-        // exit the connection driver. Drop it so the probe is simply lost.
+        // exit the connection driver. Drop it so the probe is simply lost, also
+        // on fail_fast address-probe sockets that must still surface real
+        // reachability errors.
         #[cfg(target_os = "macos")]
         Err(error) if error.raw_os_error() == Some(libc::EMSGSIZE) => Ok(()),
         result => result,

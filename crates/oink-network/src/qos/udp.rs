@@ -68,11 +68,7 @@ impl AsyncUdpSocket for Socket {
         let result = self.io.try_io(Interest::WRITABLE, || {
             send(self.io.as_raw_fd(), transmit, self.dscp, self.fail_fast)
         });
-        if self.fail_fast {
-            result
-        } else {
-            super::datagram::send_result(result, transmit)
-        }
+        super::datagram::send_result(result, transmit, self.fail_fast)
     }
     fn poll_recv(
         &self,
