@@ -29,7 +29,7 @@ fn only_host_unreachable_is_a_dropped_datagram() {
         io::ErrorKind::PermissionDenied,
         io::ErrorKind::AddrNotAvailable,
     ] {
-        let result = send_result(Err(io::Error::new(kind, "injected UDP send error")), &transmit);
+        let result = send_result(Err(io::Error::new(kind, "injected UDP send error")), &transmit, false);
         if kind == io::ErrorKind::HostUnreachable {
             assert!(
                 result.is_ok(),
@@ -39,7 +39,38 @@ fn only_host_unreachable_is_a_dropped_datagram() {
             assert_eq!(result.unwrap_err().kind(), kind);
         }
     }
-    assert!(send_result(Ok(()), &transmit).is_ok());
+    assert!(send_result(Ok(()), &transmit, false).is_ok());
+}
+
+#[test]
+fn fail_fast_probe_keeps_real_send_errors() {
+    let transmit = Transmit {
+        destination: "127.0.0.1:47470".parse().unwrap(),
+        ecn: None,
+        contents: b"packet",
+        segment_size: None,
+        src_ip: None,
+    };
+    let error = send_result(
+        Err(io::Error::new(io::ErrorKind::HostUnreachable, "injected probe failure")),
+        &transmit,
+        true,
+    )
+    .unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::HostUnreachable);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn fail_fast_probe_drops_oversized_mtu_probe() {
+    let transmit = Transmit {
+        destination: "100.64.0.1:47470".parse().unwrap(),
+        ecn: None,
+        contents: &[0; 1452],
+        segment_size: None,
+        src_ip: None,
+    };
+    assert!(send_result(Err(io::Error::from_raw_os_error(libc::EMSGSIZE)), &transmit, true).is_ok());
 }
 
 #[cfg(target_os = "macos")]
@@ -54,7 +85,7 @@ fn oversized_mtu_probe_is_a_dropped_datagram() {
     };
     // Darwin returns EMSGSIZE for a path-MTU probe larger than the interface
     // MTU; the probe must be lost, not end the connection.
-    assert!(send_result(Err(io::Error::from_raw_os_error(libc::EMSGSIZE)), &transmit).is_ok());
+    assert!(send_result(Err(io::Error::from_raw_os_error(libc::EMSGSIZE)), &transmit, false).is_ok());
 }
 
 #[derive(Debug)]
@@ -78,7 +109,7 @@ impl AsyncUdpSocket for FailingSocket {
             } else {
                 self.inner.try_send(transmit)
             };
-        send_result(result, transmit)
+        send_result(result, transmit, false)
     }
     fn poll_recv(
         &self,
