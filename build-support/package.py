@@ -86,7 +86,7 @@ def main():
     if macos:
         sys.path.insert(0, str(ROOT / 'packaging/macos'))
         from signing import select_identity
-        a.signing_fingerprint = select_identity('893V37X2CW', a.signing_fingerprint)
+        a.signing_fingerprint = select_identity('KD5V53QXAV', a.signing_fingerprint)
     target = ('aarch64-apple-darwin' if a.arch == 'arm64' else 'x86_64-apple-darwin') if macos else 'x86_64-pc-windows-msvc'
     common = ['--build', str(a.build), '--source-tree-sha256', tree]
     if commit:

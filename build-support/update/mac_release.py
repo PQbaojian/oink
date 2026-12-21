@@ -68,7 +68,7 @@ def validate_release(record, annotations, tag, commit, tree, platform="macos"):
     mac = record['platforms'][platform]
     feed.require(all(mac.get(k) == record[k] for k in ('version', 'build', 'built_commit', 'source_tree_sha256')) and
                  mac.get('source_commit') is None and mac['notarized'] is True and
-                 mac['team_id'] == '893V37X2CW' and
+                 mac['team_id'] == 'KD5V53QXAV' and
                  all(mac['notarization'][k]['status'] == 'Accepted' and mac['notarization'][k]['stapled'] is True
                      for k in ('app', 'dmg')) and
                  mac['launch_smoke']['status'] == 'passed' and mac['launch_smoke']['signed'] is True and
@@ -93,7 +93,7 @@ def artifact(record, platform, suffix):
 def verify_dmg(dmg, directory, record, native_arch):
     """The DMG v2 clients install: Developer ID + stapled ticket, and the same app identity."""
     from signing import verify_published_app, verify_published_dmg
-    verify_published_dmg(dmg, '893V37X2CW')
+    verify_published_dmg(dmg, 'KD5V53QXAV')
     mount = directory / 'dmg.noindex'
     mounted = plistlib.loads(command(['hdiutil', 'attach', dmg, '-readonly', '-nobrowse', '-noautoopen',
                                       '-mountpoint', mount, '-plist']))
@@ -105,7 +105,7 @@ def verify_dmg(dmg, directory, record, native_arch):
                      info['CFBundleShortVersionString'] == record['version'], 'dmg_bundle_identity')
         arches = command(['lipo', '-archs', app / 'Contents/MacOS/oink-backend']).decode().split()
         feed.require(arches == [native_arch], 'dmg_architecture')
-        verify_published_app(app, '893V37X2CW')
+        verify_published_app(app, 'KD5V53QXAV')
     finally:
         device = next(row['dev-entry'] for row in mounted['system-entities'] if row.get('mount-point'))
         command(['hdiutil', 'detach', device])
@@ -192,7 +192,7 @@ def sign_v1(record, asset, base, config, catalog, output, directory, signer, not
     # when the key exists (Sparkle-free apps from 0.3.6 have none).
     verify_update_transport(info)
     verify_imports([app], '14.2')
-    verify_published_app(app, '893V37X2CW')
+    verify_published_app(app, 'KD5V53QXAV')
     signature = sign(signer, archive, config['mac']['public_key'])
     metadata = dict(architecture=architecture, build=record['build'], version=record['version'],
                     url=base + asset['name'], length=asset['size'], sha256=asset['sha256'],
