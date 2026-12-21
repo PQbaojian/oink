@@ -126,7 +126,7 @@ class PublicRelease(unittest.TestCase):
                 calls.append(args)
                 return '"original.keychain-db"' if kwargs.get('capture') else None
             def select(team,fingerprint):
-                self.assertEqual(team,'KD5V53QXAV');self.assertEqual(fingerprint,'A'*40)
+                self.assertEqual(team,'6JSC5TU2V9');self.assertEqual(fingerprint,'A'*40)
                 self.assertEqual(calls[-1][:5],('security','list-keychains','-d','user','-s'))
                 self.assertEqual(calls[-1][5],str(Path(tmp)/'release-signing/signing.keychain-db'))
             with patch.dict(os.environ,env,clear=True),patch.object(sys,'argv',['ci-keychain.py']),patch.object(module,'run',side_effect=run),patch.object(signing,'select_identity',side_effect=select):

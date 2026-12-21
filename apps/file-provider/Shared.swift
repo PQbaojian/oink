@@ -35,7 +35,7 @@ let providerLogSubsystem = "com.hachiwii.oink.fileprovider"
 #endif
 let providerDomain = providerDomainBase
 
-private let approvedAppGroup = "KD5V53QXAV.com.hachiwii.oink.files"
+private let approvedAppGroup = "6JSC5TU2V9.com.hachiwii.oink.files"
 
 // The Rust owner watcher subscribes before accounting. One wake reconciles the
 // whole root, so coalescing is safe. FSEvents can omit a just-notified modify

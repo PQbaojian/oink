@@ -28,13 +28,13 @@ class MicrophoneIdentity(unittest.TestCase):
                         CFBundleExecutable='OinkMicrophone', OinkGitSHA='a'*64, OinkPluginVersion='b'*64)
             with patch.object(CONTENT, 'verify_signature') as verify:
                 (plugin / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
-                CONTENT.verify_microphone(app, 'a'*64, 'KD5V53QXAV')
-                verify.assert_called_once_with(plugin, 'KD5V53QXAV')
+                CONTENT.verify_microphone(app, 'a'*64, '6JSC5TU2V9')
+                verify.assert_called_once_with(plugin, '6JSC5TU2V9')
                 for key in info:
                     changed = dict(info, **{key: 'wrong'})
                     (plugin / 'Contents/Info.plist').write_bytes(plistlib.dumps(changed))
                     with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, 'identity/provenance'):
-                        CONTENT.verify_microphone(app, 'a'*64, 'KD5V53QXAV')
+                        CONTENT.verify_microphone(app, 'a'*64, '6JSC5TU2V9')
 
     def fixture(self, root, mode, present, fail_verification=False, symlink=None, wrong_identifier=False):
         hal = root / 'HAL'; hal.mkdir()
@@ -54,7 +54,7 @@ class MicrophoneIdentity(unittest.TestCase):
         commands = root / 'bin'; commands.mkdir()
         # Only the fixture's command shims can perform installer side effects.
         for name, body in {
-            'codesign': 'exit 9' if fail_verification else 'echo TeamIdentifier=KD5V53QXAV >&2',
+            'codesign': 'exit 9' if fail_verification else 'echo TeamIdentifier=6JSC5TU2V9 >&2',
             'chown': ':',
             'ditto': '/bin/cp -R "$1" "$2"',
             'killall': 'echo "$*" >> "'+str(root / 'restarts')+'"',

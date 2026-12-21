@@ -12,14 +12,14 @@ SPEC.loader.exec_module(S)
 class MacSigning(unittest.TestCase):
     def test_published_app_uses_one_gatekeeper_assessment_and_one_team_read(self):
         results = [subprocess.CompletedProcess([],0,'',''),
-                   subprocess.CompletedProcess([],0,'','TeamIdentifier=KD5V53QXAV\n')]
+                   subprocess.CompletedProcess([],0,'','TeamIdentifier=6JSC5TU2V9\n')]
         with patch.object(S, 'private_run', side_effect=results) as run:
-            S.verify_published_app(Path('Oink.app'), 'KD5V53QXAV')
+            S.verify_published_app(Path('Oink.app'), '6JSC5TU2V9')
             commands = [call.args for call in run.call_args_list]
             self.assertEqual(sorted(args[0] for args in commands), ['codesign', 'spctl'])
             self.assertTrue(all(Path('Oink.app') in args for args in commands))
         with patch.object(S, 'private_run', return_value=subprocess.CompletedProcess([],0,'','TeamIdentifier=OTHER\n')):
-            with self.assertRaisesRegex(RuntimeError, 'Team ID'): S.verify_published_app(Path('Oink.app'), 'KD5V53QXAV')
+            with self.assertRaisesRegex(RuntimeError, 'Team ID'): S.verify_published_app(Path('Oink.app'), '6JSC5TU2V9')
 
     def test_ticket_service_wait_preserves_stapled_app_and_rechecks_validation(self):
         results = [subprocess.CompletedProcess([], code, '', '') for code in [0, 68, 0]]
@@ -51,13 +51,13 @@ class MacSigning(unittest.TestCase):
     def test_only_developer_id_for_requested_team_can_be_selected(self):
         fingerprint = 'A' * 40
         entries = '\n'.join([
-            f'1) {fingerprint} "Developer ID Application: Fixture (KD5V53QXAV)"',
-            f'2) {"B" * 40} "Apple Development: Fixture (KD5V53QXAV)"',
+            f'1) {fingerprint} "Developer ID Application: Fixture (6JSC5TU2V9)"',
+            f'2) {"B" * 40} "Apple Development: Fixture (6JSC5TU2V9)"',
             f'3) {"C" * 40} "Developer ID Application: Fixture (OTHERTEAM0)"'])
         with patch.object(S, 'private_run', return_value=subprocess.CompletedProcess([], 0, entries, '')):
-            self.assertEqual(S.select_identity('KD5V53QXAV'), fingerprint)
+            self.assertEqual(S.select_identity('6JSC5TU2V9'), fingerprint)
             with self.assertRaises(RuntimeError):
-                S.select_identity('KD5V53QXAV', 'C' * 40)
+                S.select_identity('6JSC5TU2V9', 'C' * 40)
 
     def test_failure_does_not_echo_certificate_or_credentials(self):
         output = 'sensitive command output'

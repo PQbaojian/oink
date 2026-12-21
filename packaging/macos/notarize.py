@@ -30,7 +30,7 @@ def main():
     record = json.loads((directory / 'release.json').read_text())
     if source_tree_sha256(ROOT) != record['source_tree_sha256']:
         p.error('run from the source tree recorded in the signed package')
-    if record['signing'] != 'developer-id' or record['team_id'] != 'KD5V53QXAV':
+    if record['signing'] != 'developer-id' or record['team_id'] != '6JSC5TU2V9':
         p.error('expected the signed Oink Developer ID package')
     for artifact in record['artifacts']:
         path = directory / artifact['name']
