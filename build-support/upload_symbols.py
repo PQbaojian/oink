@@ -67,7 +67,9 @@ def upload(root, cache, environment=None):
         raise ValueError('Cached sentry-cli checksum mismatch')
     # Disable ambient CLI configuration; credentials stay in the environment,
     # never command arguments, generated records or the shipped product.
-    org = environment.get('SENTRY_ORG') or 'jianfeng-zhou'
+    org = (environment.get('SENTRY_ORG') or 'jianfeng-zhou').strip()
+    if not org:
+        raise ValueError('SENTRY_ORG is empty')
     environment.update(SENTRY_URL='https://de.sentry.io/', SENTRY_ORG=org,
                        SENTRY_PROJECT=match[1], SENTRY_DISABLE_UPDATE_CHECK='1',
                        SENTRY_LOAD_DOTENV='0', SENTRY_LOG_LEVEL='warn')
