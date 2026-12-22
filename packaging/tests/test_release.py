@@ -172,3 +172,11 @@ class WorkflowContract(unittest.TestCase):
         for filename in ['ci.yml', 'release.yml']:
             self.assertIn('cargo install cargo-about --version 0.9.2 --locked --features cli',
                           (ROOT / '.github/workflows' / filename).read_text())
+
+    def test_release_caches_survive_failures_and_artifacts_upload_before_symbols(self):
+        workflow = (ROOT / '.github/workflows/release.yml').read_text()
+        self.assertIn('cache-on-failure: true', workflow)
+        self.assertIn('actions/cache/restore@', workflow)
+        self.assertIn('actions/cache/save@', workflow)
+        self.assertLess(workflow.index('name: package-${{ matrix.platform }}'),
+                        workflow.index('python build-support/upload_symbols.py'))
