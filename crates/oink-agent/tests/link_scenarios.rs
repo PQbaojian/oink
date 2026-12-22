@@ -613,14 +613,15 @@ async fn single_device_pairs_into_existing_group_in_both_directions_scenario() {
     common::pair(&b.node, &d.node).await;
 
     let all = [&a, &b, &c, &d];
-    wait_for("four members everywhere", 20.0, || {
+    wait_for("four members everywhere", 60.0, || {
         all.iter().all(|dev| member_ids(&dev.node) == ids(&all))
     })
     .await;
     // Explicit loopback binds are advertised in endpoint facts. Let the merged
     // group establish its mesh automatically; manual address queries add a
     // separate 5 s lookup deadline while C0 admission is still converging.
-    active(&all, 20.0, "four members").await;
+    // Hosted runners can run four scenarios concurrently, so allow headroom.
+    active(&all, 60.0, "four members").await;
     for dev in all {
         assert_eq!(group_anchor(dev).await, destination, "{} target group anchor", dev.name);
     }
