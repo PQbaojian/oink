@@ -167,6 +167,8 @@ class WorkflowContract(unittest.TestCase):
         self.assertNotIn('SPARKLE_PUBLIC_ED_KEY',workflow)
         self.assertIn('github.event.repository.default_branch',workflow)
         self.assertIn('steps.inputs.outputs.sign_windows',workflow)
+        self.assertIn("inputs.target == 'all'",workflow)
+        self.assertIn('macos-arm64',workflow)
         self.assertIn("runner.os == 'macOS' && runner.environment == 'github-hosted'", workflow)
         self.assertIn('proto udp from any to any port 443', workflow)
         for filename in ['ci.yml', 'release.yml']:

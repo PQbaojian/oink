@@ -6,6 +6,16 @@ on:
         description: Build sequence n of the packaged version (build = major*10^7 + minor*10^5 + patch*10^3 + n); higher than every in-house n of that version
         required: true
         type: string
+      target:
+        description: Package target to build (draft release is created only for all)
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - macos-arm64
+          - macos-x64
+          - windows-x64
 permissions:
   contents: read
 concurrency:
@@ -18,27 +28,39 @@ env:
   CMAKE_POLICY_VERSION_MINIMUM: '3.5'
   OINK_REPORT_REGION: eu
 jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - name: Select package targets
+        id: select
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          rows = [
+              {'key': 'macos-arm64', 'os': 'macos-26', 'platform': 'macos', 'arch': 'arm64', 'target': 'aarch64-apple-darwin', 'jobs': '2'},
+              {'key': 'macos-x64', 'os': 'macos-15-intel', 'platform': 'macos', 'arch': 'x64', 'target': 'x86_64-apple-darwin', 'jobs': '4'},
+              {'key': 'windows-x64', 'os': 'windows-2022', 'platform': 'windows', 'target': 'x86_64-pc-windows-msvc', 'jobs': '4'},
+          ]
+          target = os.environ['TARGET']
+          selected = rows if target == 'all' else [row for row in rows if row['key'] == target]
+          if not selected:
+              raise SystemExit(f'unknown target: {target}')
+          print('matrix=' + json.dumps({'include': selected}))
+          PY
   package:
+    needs: plan
     if: github.event_name == 'workflow_dispatch' && (github.repository == 'oinkvm/oink' || github.repository == 'PQbaojian/oink') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: macos-15
-            platform: macos
-            arch: arm64
-            target: aarch64-apple-darwin
-            jobs: '2'
-          - os: macos-15-intel
-            platform: macos
-            arch: x64
-            target: x86_64-apple-darwin
-            jobs: '4'
-          - os: windows-2022
-            platform: windows
-            target: x86_64-pc-windows-msvc
-            jobs: '4'
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     environment: release
     permissions:
@@ -193,7 +215,7 @@ jobs:
           key: release-tools-${{ runner.os }}-${{ runner.arch }}-rust1.99.0-about0.9.2-wix5.0.2-sparkle2.9.6
   draft:
     needs: package
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
