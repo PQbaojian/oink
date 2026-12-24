@@ -90,15 +90,20 @@ def iso(value):
     return dt.datetime.fromtimestamp(value, dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
+def openssl_supported(version):
+    match = re.match(rb'OpenSSL (\d+)\.', version)
+    return match is not None and int(match.group(1)) >= 3
+
+
 def openssl(args):
     executable = shutil.which('openssl')
-    require(executable is not None, 'openssl_3_required: put the OpenSSL 3 bin directory on PATH')
+    require(executable is not None, 'openssl_3_required: put an OpenSSL 3+ bin directory on PATH')
     version = subprocess.run([executable, 'version'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    # LibreSSL and OpenSSL 1.x may parse Ed25519 keys but cannot perform the
+    # LibreSSL and OpenSSL 1.x/2.x may parse Ed25519 keys but cannot perform the
     # pkeyutl -rawin operations used by feed signatures. Reject them before keys
     # reach the tool, using the same resolved executable for the actual command.
-    require(version.returncode == 0 and version.stdout.startswith(b'OpenSSL 3.'),
-            'openssl_3_required: put the OpenSSL 3 bin directory on PATH')
+    require(version.returncode == 0 and openssl_supported(version.stdout),
+            'openssl_3_required: put an OpenSSL 3+ bin directory on PATH')
     # Never forward tool stderr (it may contain key material or local paths).
     result = subprocess.run([executable, *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     require(result.returncode == 0, 'crypto')

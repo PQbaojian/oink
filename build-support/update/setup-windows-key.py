@@ -9,6 +9,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import shlex
 import subprocess
@@ -82,6 +83,11 @@ def run(command, data=None):
     return result.stdout
 
 
+def openssl_supported(version):
+    match = re.match(rb'OpenSSL (\d+)\.', version)
+    return match is not None and int(match.group(1)) >= 3
+
+
 def setup(config_path=CONFIG):
     if sys.platform != 'darwin' or os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS'):
         raise ValueError('run_locally_on_key_owners_mac_outside_ci')
@@ -90,7 +96,8 @@ def setup(config_path=CONFIG):
     if epoch['public_key'] is not None or epoch['enabled']:
         raise ValueError('epoch_already_configured')
     gh, openssl = shutil.which('gh'), shutil.which('openssl')
-    if gh is None or openssl is None or not run([openssl, 'version']).startswith(b'OpenSSL 3.'):
+    version = run([openssl, 'version']) if openssl is not None else b''
+    if gh is None or openssl is None or not openssl_supported(version):
         raise ValueError('gh_and_openssl_3_required')
     scope = ['--repo', config['repository'], '--env', ENVIRONMENT]
     existing = json.loads(run([gh, 'secret', 'list', *scope, '--json', 'name']))

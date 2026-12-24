@@ -27,7 +27,7 @@ class OpenSSLToolTests(unittest.TestCase):
 
     def test_incompatible_or_failed_version_probe_never_receives_crypto_arguments(self):
         for status, version in [(0, b'LibreSSL 3.3.6'), (0, b'OpenSSL 1.1.1w'),
-                                (0, b'OpenSSL 4.0.0'), (0, b''), (1, b'OpenSSL 3.0.0')]:
+                                (0, b'OpenSSL 2.0.0'), (0, b'OpenSSL 4'), (0, b''), (1, b'OpenSSL 3.0.0')]:
             with self.subTest(status=status, version=version), \
                     patch.object(feed.shutil, 'which', return_value='selected-openssl'), \
                     patch.object(feed.subprocess, 'run', return_value=subprocess.CompletedProcess([], status, version)) as run:
@@ -37,13 +37,14 @@ class OpenSSLToolTests(unittest.TestCase):
                                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 
     def test_version_check_and_crypto_use_the_same_resolved_tool(self):
-        with patch.object(feed.shutil, 'which', return_value='selected-openssl'), \
-                patch.object(feed.subprocess, 'run', side_effect=[
-                    subprocess.CompletedProcess([], 0, b'OpenSSL 3.0.0 7 Sep 2021'),
-                    subprocess.CompletedProcess([], 0, b'signature')]) as run:
-            self.assertEqual(feed.openssl(['pkeyutl', '-sign', '-rawin']), b'signature')
-            self.assertEqual([call.args[0] for call in run.call_args_list],
-                             [['selected-openssl', 'version'], ['selected-openssl', 'pkeyutl', '-sign', '-rawin']])
+        for version in [b'OpenSSL 3.0.0 7 Sep 2021', b'OpenSSL 4.1.0 23 Oct 2026\n']:
+            with self.subTest(version=version), patch.object(feed.shutil, 'which', return_value='selected-openssl'), \
+                    patch.object(feed.subprocess, 'run', side_effect=[
+                        subprocess.CompletedProcess([], 0, version),
+                        subprocess.CompletedProcess([], 0, b'signature')]) as run:
+                self.assertEqual(feed.openssl(['pkeyutl', '-sign', '-rawin']), b'signature')
+                self.assertEqual([call.args[0] for call in run.call_args_list],
+                                 [['selected-openssl', 'version'], ['selected-openssl', 'pkeyutl', '-sign', '-rawin']])
 
     def test_crypto_failure_is_not_swallowed_or_disclosed(self):
         with patch.object(feed.shutil, 'which', return_value='selected-openssl'), \

@@ -7,9 +7,9 @@ if ($epoch.Count -ne 1) { throw 'Missing Windows epoch.' }
 if ($epoch[0].authenticode_spki_sha256.Count -eq 0) { exit 0 }
 $updateOpenSsl = (Get-Command openssl -ErrorAction SilentlyContinue).Source
 if (-not $updateOpenSsl) { $updateOpenSsl = Join-Path $env:ProgramFiles 'Git/usr/bin/openssl.exe' }
-if (-not (Test-Path -LiteralPath $updateOpenSsl)) { throw 'OpenSSL 3 is required for SPKI verification.' }
+if (-not (Test-Path -LiteralPath $updateOpenSsl)) { throw 'OpenSSL 3 or newer is required for SPKI verification.' }
 $updateOpenSslVersion = & $updateOpenSsl version
-if ($LASTEXITCODE -ne 0 -or $updateOpenSslVersion -notmatch '^OpenSSL 3[.]') { throw 'OpenSSL 3 is required for SPKI verification.' }
+if ($LASTEXITCODE -ne 0 -or $updateOpenSslVersion -notmatch '^OpenSSL ([3-9]|[1-9][0-9]+)\.') { throw 'OpenSSL 3 or newer is required for SPKI verification.' }
 $record = Get-Content -Raw (Join-Path $Directory 'release.json') | ConvertFrom-Json
 if ($record.signing -ne 'signpath-approved-authenticode-verified' -or $record.artifacts.Count -ne 1) { throw 'Signed release required by configured pins.' }
 $path = Join-Path $Directory $record.artifacts[0].name

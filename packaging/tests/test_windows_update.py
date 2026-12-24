@@ -60,7 +60,7 @@ class KeySetup(unittest.TestCase):
             self.assertNotIn(self.private.decode(), repr(argv))
             self.assertEqual(kwargs['stderr'], subprocess.DEVNULL)
             self.assertEqual(kwargs['stdout'], subprocess.PIPE)
-            if argv[1:] == ['version']: output = b'OpenSSL 3.5.0'
+            if argv[1:] == ['version']: output = b'OpenSSL 4.1.0 23 Oct 2026'
             elif argv[1:3] == ['secret', 'list']: output = b'[]'
             elif argv[1:] == ['genpkey', '-algorithm', 'ED25519']: output = self.private
             elif argv[1:] == ['pkey', '-pubout', '-outform', 'DER']:
@@ -82,6 +82,18 @@ class KeySetup(unittest.TestCase):
         self.assertNotIn(self.private, self.config.read_bytes())
         self.assertNotIn(self.private.decode(), stdout.getvalue() + stderr.getvalue())
         self.assertEqual(sorted(p.name for p in Path(self.temporary.name).iterdir()), ['trust.json'])
+
+    def test_openssl_version_accepts_three_and_newer(self):
+        for version in [b'OpenSSL 3.0.0', b'OpenSSL 3.6.0', b'OpenSSL 4.1.0 23 Oct 2026']:
+            self.assertTrue(setup.openssl_supported(version))
+        for version in [b'LibreSSL 3.3.6', b'OpenSSL 1.1.1w', b'OpenSSL 2.9.9', b'OpenSSL 4', b'']:
+            self.assertFalse(setup.openssl_supported(version))
+
+    def test_openssl_older_than_3_is_rejected_before_key_generation(self):
+        with patch.object(setup, 'run', return_value=b'OpenSSL 1.1.1w') as run:
+            with self.assertRaisesRegex(ValueError, 'gh_and_openssl_3_required'):
+                setup.setup(self.config)
+            self.assertEqual(run.call_count, 1)
 
     def test_existing_epoch_or_secret_never_generates_a_key(self):
         configured = copy.deepcopy(self.original)
